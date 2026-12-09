@@ -60,6 +60,10 @@ class BarPresentation extends Presentation {
         if (w != null) {
             w.setGravity(Gravity.BOTTOM);
             w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, BarService.px(c, BarService.BAR_DP));
+            // taskbar DeX asli (NAVIGATION_BAR_PANEL) menutupi strip terbawah -> geser bar kita ke atasnya
+            android.view.WindowManager.LayoutParams lp = w.getAttributes();
+            lp.y = BarService.px(c, BarService.BAR_DP);
+            w.setAttributes(lp);
             int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
             w.setFlags(flags, flags);
