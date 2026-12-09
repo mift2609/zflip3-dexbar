@@ -16,9 +16,12 @@ javac --release 11 -cp "$JAR" -d out/classes $(find java -name '*.java')
 cp out/dex/classes.dex out/classes.dex
 (cd out && zip -q base.apk classes.dex)
 "$BT/zipalign" -f 4 out/base.apk out/aligned.apk
-keytool -genkeypair -keystore out/ks.jks -storepass dexbar -keypass dexbar -alias dexbar \
-  -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=dexbar" >/dev/null 2>&1
-"$BT/apksigner" sign --ks out/ks.jks --ks-pass pass:dexbar --key-pass pass:dexbar \
+KS=out/ks.jks
+if [ -f keystore.jks ]; then KS=keystore.jks; else
+  keytool -genkeypair -keystore "$KS" -storepass dexbar -keypass dexbar -alias dexbar \
+    -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=dexbar" >/dev/null 2>&1
+fi
+"$BT/apksigner" sign --ks "$KS" --ks-pass pass:dexbar --key-pass pass:dexbar \
   --out out/dexbar.apk out/aligned.apk
 "$BT/apksigner" verify --print-certs out/dexbar.apk | head -3
 ls -l out/dexbar.apk
