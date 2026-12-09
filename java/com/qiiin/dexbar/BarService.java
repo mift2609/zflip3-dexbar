@@ -203,7 +203,7 @@ public class BarService extends Service implements DisplayManager.DisplayListene
         }
     }
 
-    /** Tombol nav ala DeX: 0 = back, 1 = home, 2 = recents. Digambar garis, bukan emoji. */
+    /** Ikon ala DeX: 0 = back (chevron), 1 = home (bulat), 2 = recents (garis), 3 = search (kaca). */
     static class NavIcon extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int kind;
@@ -223,21 +223,27 @@ public class BarService extends Service implements DisplayManager.DisplayListene
             paint.setStrokeWidth(Math.max(2f, s / 12f));
             float cx = getWidth() / 2f, cy = getHeight() / 2f;
             float r = s * 0.26f;
+            android.graphics.Path p = new android.graphics.Path();
             switch (kind) {
-                case 0: { // back: segitiga arah kiri
-                    android.graphics.Path p = new android.graphics.Path();
-                    p.moveTo(cx + r, cy - r);
-                    p.lineTo(cx - r, cy);
-                    p.lineTo(cx + r, cy + r);
+                case 0: // back: chevron ke kiri
+                    p.moveTo(cx + r * 0.6f, cy - r);
+                    p.lineTo(cx - r * 0.6f, cy);
+                    p.lineTo(cx + r * 0.6f, cy + r);
                     cv.drawPath(p, paint);
                     break;
-                }
                 case 1: // home: bulat
                     cv.drawCircle(cx, cy, r, paint);
                     break;
-                default: { // recents: kotak
-                    android.graphics.RectF f = new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r);
-                    cv.drawRoundRect(f, r / 3f, r / 3f, paint);
+                case 2: // recents: tiga garis
+                    for (int i = -1; i <= 1; i++) {
+                        cv.drawLine(cx - r, cy + i * r, cx + r, cy + i * r, paint);
+                    }
+                    break;
+                default: { // search: kaca pembesar
+                    float rr = r * 0.75f;
+                    cv.drawCircle(cx - r * 0.15f, cy - r * 0.15f, rr, paint);
+                    cv.drawLine(cx - r * 0.15f + rr * 0.7f, cy - r * 0.15f + rr * 0.7f,
+                            cx + r, cy + r, paint);
                     break;
                 }
             }

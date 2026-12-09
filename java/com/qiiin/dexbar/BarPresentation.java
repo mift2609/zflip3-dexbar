@@ -55,7 +55,7 @@ class BarPresentation extends Presentation {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        Context c = createDisplayContext(display); // density ikut display DeX (240), bukan layar HP (420)
+        Context c = getContext().createDisplayContext(display); // density ikut display DeX (240), bukan layar HP (420)
         Window w = getWindow();
         if (w != null) {
             w.setGravity(Gravity.BOTTOM);
@@ -77,14 +77,23 @@ class BarPresentation extends Presentation {
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         BarService.DotGrid dots = new BarService.DotGrid(c);
-        dots.setLayoutParams(new LinearLayout.LayoutParams(BarService.px(c, 22), BarService.px(c, 22)));
+        dots.setLayoutParams(new LinearLayout.LayoutParams(BarService.px(c, 20), BarService.px(c, 20)));
         dots.setOnClickListener(v -> openDrawer());
         root.addView(dots);
 
         View sep = new View(c);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(BarService.px(c, 8), 1);
+        sep.setBackgroundColor(0x40FFFFFF);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(Math.max(1, BarService.px(c, 1)),
+                BarService.px(c, 18));
+        sp.setMargins(BarService.px(c, 8), 0, BarService.px(c, 8), 0);
         sep.setLayoutParams(sp);
         root.addView(sep);
+
+        // kluster kiri ala DeX: search, recents, home, back
+        addIcon(c, root, 3, () -> openDrawer());
+        addIcon(c, root, 2, () -> navKey(2));
+        addIcon(c, root, 1, () -> navKey(1));
+        addIcon(c, root, 0, () -> navKey(0));
 
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
@@ -92,7 +101,9 @@ class BarPresentation extends Presentation {
         strip.setOrientation(LinearLayout.HORIZONTAL);
         strip.setGravity(Gravity.CENTER_VERTICAL);
         hs.addView(strip);
-        root.addView(hs, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        hlp.setMargins(BarService.px(c, 10), 0, 0, 0);
+        root.addView(hs, hlp);
 
         fillStrip(c, strip);
 
@@ -106,20 +117,18 @@ class BarPresentation extends Presentation {
         root.addView(batt);
         root.addView(clock);
 
-        // nav ala DeX: recents, home, back (butuh root -> `input -d <display> keyevent`)
-        int[] kinds = {2, 1, 0};
-        for (int k : kinds) {
-            BarService.NavIcon nav = new BarService.NavIcon(c, k);
-            int px = BarService.px(c, 22);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px, px);
-            lp.setMargins(BarService.px(c, 6), 0, 0, 0);
-            nav.setLayoutParams(lp);
-            nav.setOnClickListener(v -> navKey(k));
-            root.addView(nav);
-        }
-
         setContentView(root);
         h.post(tick);
+    }
+
+    private void addIcon(Context c, LinearLayout root, int kind, Runnable onClick) {
+        BarService.NavIcon v = new BarService.NavIcon(c, kind);
+        int px = BarService.px(c, 20);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px, px);
+        lp.setMargins(BarService.px(c, 8), 0, 0, 0);
+        v.setLayoutParams(lp);
+        v.setOnClickListener(x -> onClick.run());
+        root.addView(v);
     }
 
     private void fillStrip(Context c, LinearLayout strip) {

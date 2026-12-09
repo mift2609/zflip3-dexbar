@@ -36,7 +36,7 @@ class DrawerPresentation extends Presentation {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        Context c = createDisplayContext(display); // density ikut display DeX
+        Context c = getContext().createDisplayContext(display); // density ikut display DeX
         Window w = getWindow();
         if (w != null) {
             w.setGravity(Gravity.TOP);
