@@ -7,7 +7,7 @@ PLAT="$ANDROID_HOME/platforms/$(ls "$ANDROID_HOME/platforms" | sort -V | tail -1
 JAR="$PLAT/android.jar"
 echo "build-tools: $BT"; echo "platform: $PLAT"; ls "$BT" >/dev/null
 
-rm -rf out; mkdir -p out/classes out/res
+rm -rf out; mkdir -p out/classes out/res out/dex
 javac --release 11 -cp "$JAR" -d out/classes $(find java -name '*.java')
 "$BT/d8" --lib "$JAR" --min-api 26 --output out/dex $(find out/classes -name '*.class')
 "$BT/aapt2" compile --dir res -o out/res.zip
