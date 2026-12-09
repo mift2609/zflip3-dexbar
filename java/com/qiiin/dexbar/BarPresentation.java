@@ -165,9 +165,12 @@ class BarPresentation extends Presentation {
         int w = d.getWidth(), h = d.getHeight();
         try {
             o.setLaunchDisplayId(d.getDisplayId());
-            o.setLaunchWindowingMode(5); // freeform
             o.setLaunchBounds(new Rect(w / 12, BarService.px(c, 24), w - w / 12,
                     h - BarService.px(c, BarService.BAR_DP) - BarService.px(c, 12)));
+            try { // setLaunchWindowingMode = hidden API; reflection, kalau diblokir ya sudah
+                ActivityOptions.class.getMethod("setLaunchWindowingMode", int.class).invoke(o, 5);
+            } catch (Throwable ignored) {
+            }
         } catch (Throwable ignored) {
         }
         try {

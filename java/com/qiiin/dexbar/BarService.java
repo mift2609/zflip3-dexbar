@@ -55,7 +55,7 @@ public class BarService extends Service implements DisplayManager.DisplayListene
     static final int BG = 0xF20E1116;  // latar bar
     static final int FG = 0xFFE6E9EF;
 
-    private static final String[] PINNED = {
+    static final String[] PINNED = {
             "com.android.dialer", "com.samsung.android.dialer", "com.samsung.android.messaging",
             "com.sec.android.app.camera", "com.android.chrome", "com.sec.android.gallery3d",
             "com.android.settings", "com.sec.android.app.myfiles",
