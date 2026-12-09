@@ -11,7 +11,7 @@ rm -rf out; mkdir -p out/classes out/res out/dex
 javac --release 11 -cp "$JAR" -d out/classes $(find java -name '*.java')
 "$BT/d8" --lib "$JAR" --min-api 26 --output out/dex $(find out/classes -name '*.class')
 "$BT/aapt2" compile --dir res -o out/res.zip
-"$BT/aapt2" link -o out/base.apk --manifest AndroidManifest.xml -I "$JAR" -R out/res.zip \
+"$BT/aapt2" link -o out/base.apk --manifest AndroidManifest.xml -I "$JAR" out/res.zip \
   --min-sdk-version 26 --target-sdk-version 34 --version-code 1 --version-name 1.0
 cp out/dex/classes.dex out/classes.dex
 (cd out && zip -q base.apk classes.dex)
