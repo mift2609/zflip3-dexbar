@@ -55,7 +55,7 @@ class BarPresentation extends Presentation {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        Context c = svc;
+        Context c = createDisplayContext(display); // density ikut display DeX (240), bukan layar HP (420)
         Window w = getWindow();
         if (w != null) {
             w.setGravity(Gravity.BOTTOM);
@@ -141,7 +141,7 @@ class BarPresentation extends Presentation {
             iv.setOnClickListener(v -> {
                 shownPkgs.remove(a.pkg);
                 shownPkgs.add(0, a.pkg);
-                launch(svc, display, a);
+                launch(c, display, a);
             });
             strip.addView(iv);
         }

@@ -36,7 +36,7 @@ class DrawerPresentation extends Presentation {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        Context c = svc;
+        Context c = createDisplayContext(display); // density ikut display DeX
         Window w = getWindow();
         if (w != null) {
             w.setGravity(Gravity.TOP);
@@ -93,7 +93,7 @@ class DrawerPresentation extends Presentation {
             cell.addView(lbl, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
             cell.setOnClickListener(v -> {
-                BarPresentation.launch(svc, display, a);
+                BarPresentation.launch(c, display, a);
                 dismiss();
             });
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
