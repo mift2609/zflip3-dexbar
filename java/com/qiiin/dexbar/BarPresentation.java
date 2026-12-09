@@ -72,17 +72,17 @@ class BarPresentation extends Presentation {
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setGravity(Gravity.CENTER_VERTICAL);
         root.setBackgroundColor(BarService.BG);
-        root.setPadding(BarService.px(c, 6), 0, BarService.px(c, 130), 0); // kanan: kasih ruang cluster status DeX
+        root.setPadding(BarService.px(c, 4), 0, BarService.px(c, 130), 0); // kanan: kasih ruang cluster status DeX
         root.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         BarService.DotGrid dots = new BarService.DotGrid(c);
-        dots.setLayoutParams(new LinearLayout.LayoutParams(BarService.px(c, 34), BarService.px(c, 34)));
+        dots.setLayoutParams(new LinearLayout.LayoutParams(BarService.px(c, 22), BarService.px(c, 22)));
         dots.setOnClickListener(v -> openDrawer());
         root.addView(dots);
 
         View sep = new View(c);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(BarService.px(c, 10), 1);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(BarService.px(c, 8), 1);
         sep.setLayoutParams(sp);
         root.addView(sep);
 
@@ -98,13 +98,25 @@ class BarPresentation extends Presentation {
 
         batt = new TextView(c);
         batt.setTextColor(BarService.FG);
-        batt.setTextSize(13);
+        batt.setTextSize(11);
         clock = new TextView(c);
         clock.setTextColor(BarService.FG);
-        clock.setTextSize(13);
-        clock.setPadding(BarService.px(c, 10), 0, 0, 0);
+        clock.setTextSize(11);
+        clock.setPadding(BarService.px(c, 8), 0, BarService.px(c, 8), 0);
         root.addView(batt);
         root.addView(clock);
+
+        // nav ala DeX: recents, home, back (butuh root -> `input -d <display> keyevent`)
+        int[] kinds = {2, 1, 0};
+        for (int k : kinds) {
+            BarService.NavIcon nav = new BarService.NavIcon(c, k);
+            int px = BarService.px(c, 22);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px, px);
+            lp.setMargins(BarService.px(c, 6), 0, 0, 0);
+            nav.setLayoutParams(lp);
+            nav.setOnClickListener(v -> navKey(k));
+            root.addView(nav);
+        }
 
         setContentView(root);
         h.post(tick);
@@ -123,9 +135,9 @@ class BarPresentation extends Presentation {
         for (BarService.AppInfo a : chosen) {
             ImageView iv = new ImageView(c);
             iv.setImageDrawable(a.icon);
-            int px = BarService.px(c, 40);
+            int px = BarService.px(c, 26);
             iv.setLayoutParams(new LinearLayout.LayoutParams(px, px));
-            iv.setPadding(BarService.px(c, 5), BarService.px(c, 5), BarService.px(c, 5), BarService.px(c, 5));
+            iv.setPadding(BarService.px(c, 2), BarService.px(c, 2), BarService.px(c, 2), BarService.px(c, 2));
             iv.setOnClickListener(v -> {
                 shownPkgs.remove(a.pkg);
                 shownPkgs.add(0, a.pkg);
@@ -138,6 +150,16 @@ class BarPresentation extends Presentation {
     private void openDrawer() {
         try {
             new DrawerPresentation(svc, display, apps).show();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Tombol nav: butuh root (Magisk) supaya bisa `input -d <display> keyevent`. */
+    private void navKey(int kind) {
+        int code = kind == 0 ? 4 : kind == 1 ? 3 : 187; // back / home / recents
+        try {
+            Runtime.getRuntime().exec(new String[]{"su", "-c",
+                    "input -d " + display.getDisplayId() + " keyevent " + code});
         } catch (Throwable ignored) {
         }
     }

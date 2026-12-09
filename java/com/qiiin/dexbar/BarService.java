@@ -51,7 +51,7 @@ import java.util.Set;
  */
 public class BarService extends Service implements DisplayManager.DisplayListener {
 
-    static final int BAR_DP = 56;      // tinggi bar, mengikuti inset DexTaskbarWindow (56 px @240dpi ~ 37dp)
+    static final int BAR_DP = 38;      // tinggi bar: DeX asli 56 px @240dpi ~ 37dp
     static final int BG = 0xF20E1116;  // latar bar
     static final int FG = 0xFFE6E9EF;
 
@@ -194,12 +194,53 @@ public class BarService extends Service implements DisplayManager.DisplayListene
 
         @Override
         protected void onDraw(Canvas cv) {
-            float r = Math.min(getWidth(), getHeight()) / 22f;
+            float r = Math.min(getWidth(), getHeight()) / 26f;
             float step = r * 4f;
             float cx = getWidth() / 2f, cy = getHeight() / 2f;
             for (int y = -1; y <= 1; y++)
                 for (int x = -1; x <= 1; x++)
                     cv.drawCircle(cx + x * step, cy + y * step, r, paint);
+        }
+    }
+
+    /** Tombol nav ala DeX: 0 = back, 1 = home, 2 = recents. Digambar garis, bukan emoji. */
+    static class NavIcon extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int kind;
+
+        NavIcon(Context c, int kind) {
+            super(c);
+            this.kind = kind;
+            paint.setColor(FG);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float s = Math.min(getWidth(), getHeight());
+            paint.setStrokeWidth(Math.max(2f, s / 12f));
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float r = s * 0.26f;
+            switch (kind) {
+                case 0: { // back: segitiga arah kiri
+                    android.graphics.Path p = new android.graphics.Path();
+                    p.moveTo(cx + r, cy - r);
+                    p.lineTo(cx - r, cy);
+                    p.lineTo(cx + r, cy + r);
+                    cv.drawPath(p, paint);
+                    break;
+                }
+                case 1: // home: bulat
+                    cv.drawCircle(cx, cy, r, paint);
+                    break;
+                default: { // recents: kotak
+                    android.graphics.RectF f = new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r);
+                    cv.drawRoundRect(f, r / 3f, r / 3f, paint);
+                    break;
+                }
+            }
         }
     }
 }
